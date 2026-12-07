@@ -53,7 +53,7 @@
     <div id="chatBox" class="chat-bg h-[380px] overflow-y-auto p-3 space-y-2"></div>
     <div id="buildStatus" class="hidden mx-3 mb-2 bg-[#202c33] rounded-2xl p-3 text-xs space-y-1">
       <div id="step1">⏳ Understanding your idea...</div>
-      <div id="step2">⏳ Designing layout + images...</div>
+      <div id="step2">⏳ Generating AI hero image with Gemini...</div>
       <div id="step3">⏳ Writing code...</div>
       <div id="step4">⏳ Creating preview...</div>
     </div>
@@ -104,9 +104,11 @@
       <button onclick="setImageStyle('3D render, Pixar style, cute')" class="bg-zinc-800 px-3 py-1.5 rounded-full text-xs">🧸 3D</button>
     </div>
     <button onclick="generateSingleImage()" id="genImageBtn" class="w-full bg-violet-600 py-3 rounded-xl font-bold text-sm mt-3">🎨 Generate Image with Gemini</button>
+    <button onclick="testGeminiImage()" class="w-full bg-zinc-800 py-2.5 rounded-xl font-bold text-xs mt-2">🔍 Test Connection - Show Real Error</button>
     <p id="imageStatus" class="text-xs text-zinc-400 mt-2 text-center"></p>
+    <div id="imageDebug" class="hidden bg-black rounded-xl p-3 text-[11px] text-red-300 mt-2 whitespace-pre-wrap break-words"></div>
     <div id="imageResult" class="hidden mt-4">
-      <img id="generatedImage" class="w-full rounded-2xl" />
+      <img id="generatedImage" class="w-full rounded-2xl bg-zinc-800 min-h-[200px]" />
       <div class="flex gap-2 mt-3">
         <button onclick="downloadGeneratedImage()" class="flex-1 bg-white text-black py-2.5 rounded-xl font-bold text-sm">⬇ Download</button>
         <button onclick="useImageInSite()" class="flex-1 bg-green-500 text-black py-2.5 rounded-xl font-bold text-sm">Use in Website →</button>
@@ -156,6 +158,6 @@
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
