@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEER-AI - Powered by Gemini</title>
+<title>SEER-AI by NELS TECH - Powered by Gemini</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
@@ -16,7 +16,7 @@
 </head>
 <body class="bg-zinc-950 text-white min-h-screen flex flex-col">
 <header class="flex justify-between items-center px-4 py-3 border-b border-zinc-800 gap-2 shrink-0">
-  <div class="font-bold text-lg">👁 SEER-AI <span class="text-[10px] bg-violet-500 px-2 py-0.5 rounded-full">GEMINI POWERED</span></div>
+  <div class="font-bold text-lg">👁 SEER-AI <span class="text-[10px] bg-violet-500 px-2 py-0.5 rounded-full">GEMINI POWERED</span> <span class="text-[10px] text-zinc-400">by NELS TECH</span></div>
   <div class="flex items-center gap-2 flex-wrap">
     <span id="creditsBadge" class="bg-zinc-800 px-3 py-1.5 rounded-full text-xs font-bold">🪙 3 credits</span>
     <button onclick="toggleChat()" id="chatToggleBtn" class="bg-zinc-800 px-3 py-1.5 rounded-full text-xs">💬 Chat</button>
@@ -59,7 +59,7 @@
       <button onclick="quick('todo app')" class="bg-zinc-800 px-2.5 py-1 rounded-full text-[11px]">Todo App</button>
     </div>
     <div id="chat" class="flex-1 overflow-y-auto space-y-2 mb-2 pr-1">
-      <div class="bg-zinc-900 p-3 rounded-xl text-sm">👁 Hi! I'm <b>SEER-AI</b> powered by <b>Google Gemini</b>.<br><br>Try: "Create a crypto dashboard" or "Create a hotel booking site in Tabriz"</div>
+      <div class="bg-zinc-900 p-3 rounded-xl text-sm">👁 Hi! I'm <b>SEER-AI</b> by <b>NELS TECH</b> powered by <b>Google Gemini</b>.<br><br>Try: "Create a crypto dashboard" or "Create a hotel booking site in Tabriz"</div>
     </div>
     <div id="followUps" class="hidden flex gap-1.5 flex-wrap mb-2">
       <button onclick="quick('add payment')" class="bg-violet-900 border border-violet-500 px-2 py-1 rounded-full text-[11px]">+ Add Payment</button>
@@ -82,7 +82,7 @@
       <button onclick="showTab('code')" id="btn-code" class="bg-zinc-800 px-3 py-1 rounded-full text-xs">💻 Code <span id="codeLines" class="text-green-400"></span></button>
       <button onclick="showTab('projects')" id="btn-projects" class="bg-zinc-800 px-3 py-1 rounded-full text-xs">📁 Previous Jobs</button>
       <button onclick="showTab('payment')" id="btn-payment" class="bg-zinc-800 px-3 py-1 rounded-full text-xs">💳 Payment</button>
-      <span id="status" class="ml-auto text-xs text-zinc-400 self-center">Ready</span>
+      <span id="status" class="ml-auto text-xs text-zinc-400 self-center">Ready • gemini-3.5-flash-lite</span>
     </div>
     <div id="previewContainer" class="flex-1 overflow-auto flex justify-center items-start p-3 md:p-5">
       <div id="previewWrap" class="w-full h-full flex flex-col">
@@ -106,7 +106,7 @@
       <div id="emptyProjects" class="text-center py-8 text-zinc-500 text-sm">No previous jobs yet.</div>
     </div>
     <div id="paymentView" class="flex-1 m-3 bg-zinc-900 p-4 overflow-auto hidden rounded-2xl text-sm">
-      <h3 class="font-bold text-lg">💳 Payment Setup - SEER-AI</h3>
+      <h3 class="font-bold text-lg">💳 Payment Setup - SEER-AI by NELS TECH</h3>
       <div class="space-y-2 mt-3">
         <div class="bg-black p-3 rounded-xl"><b>Stripe:</b> <code class="text-green-400 text-xs">https://buy.stripe.com/YOUR_LINK</code></div>
         <div class="bg-black p-3 rounded-xl"><b>ZarinPal:</b> <code class="text-green-400 text-xs">https://zarinp.al/YOUR_LINK</code></div>
