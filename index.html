@@ -11,8 +11,7 @@
 .typing span:nth-child(2){animation-delay:.2s}
 .typing span:nth-child(3){animation-delay:.4s}
 .step-done{color:#4ade80}
-/* WhatsApp Chat */
-.chat-bg{background:#0b141a;background-image:url('https://i.ibb.co/3sQz3xP/whatsapp-bg.png');background-size:300px;}
+.chat-bg{background:#0b141a;}
 .msg-user{background:#005c4b;color:white;border-radius:16px 16px 4px 16px;}
 .msg-ai{background:#202c33;color:white;border-radius:16px 16px 16px 4px;}
 .msg-time{font-size:10px;opacity:.6;float:right;margin-top:4px;margin-left:6px}
@@ -38,9 +37,7 @@
 </div>
 
 <div id="view-builder" class="p-3 pb-32">
-  <!-- WHATSAPP CHAT CARD -->
   <div class="bg-zinc-900 rounded-3xl overflow-hidden">
-    <!-- WhatsApp Header -->
     <div class="flex items-center gap-3 bg-[#202c33] px-3 py-3">
       <div class="relative">
         <div class="w-10 h-10 bg-violet-600 rounded-full flex items-center justify-center text-lg font-bold">S</div>
@@ -53,10 +50,8 @@
       <span id="demoBadge" class="bg-green-500/20 text-green-300 text-[11px] px-2 py-1 rounded-full font-bold">🎁 1 FREE Demo</span>
     </div>
 
-    <!-- Chat Area -->
     <div id="chatBox" class="chat-bg h-[380px] overflow-y-auto p-3 space-y-2"></div>
 
-    <!-- Build Status -->
     <div id="buildStatus" class="hidden mx-3 mb-2 bg-[#202c33] rounded-2xl p-3 text-xs space-y-1">
       <div id="step1">⏳ Understanding your idea...</div>
       <div id="step2">⏳ Designing layout + images...</div>
@@ -64,7 +59,6 @@
       <div id="step4">⏳ Creating preview...</div>
     </div>
 
-    <!-- Reply Preview Bar (WhatsApp style) -->
     <div id="replyBar" class="hidden mx-3 mb-2 bg-[#202c33] rounded-xl p-2 flex justify-between items-center">
       <div>
         <p class="text-[11px] text-green-400 font-bold" id="replyBarName">Replying to SEER-AI</p>
@@ -73,7 +67,6 @@
       <button onclick="cancelReply()" class="text-zinc-400 text-lg px-2">✕</button>
     </div>
 
-    <!-- Input Bar -->
     <div class="flex gap-2 p-3 bg-[#202c33]">
       <input id="promptInput" placeholder="Type what you want to build..." class="flex-1 bg-[#2a3942] rounded-full px-4 py-3 text-sm outline-none" />
       <button onclick="generate()" id="genBtn" class="bg-[#00a884] w-11 h-11 rounded-full font-bold text-lg flex items-center justify-center">➤</button>
@@ -92,7 +85,12 @@
       <h2 class="font-bold">👁️ Live Preview</h2>
       <button onclick="downloadSite()" class="bg-white text-black px-3 py-1.5 rounded-full text-xs font-bold">⬇ Download</button>
     </div>
-    <iframe id="previewFrame" class="w-full h-[400px] bg-white rounded-2xl mt-3"></iframe>
+    <iframe id="previewFrame" class="w-full h-[500px] bg-white rounded-2xl mt-3" sandbox="allow-scripts allow-same-origin"></iframe>
+    <div class="flex gap-2 mt-2">
+      <button onclick="refreshPreview()" class="bg-zinc-800 px-3 py-2 rounded-full text-xs">🔄 Refresh Preview</button>
+      <button onclick="openPreviewNewTab()" class="bg-zinc-800 px-3 py-2 rounded-full text-xs">↗ Open Full Screen</button>
+    </div>
+    <p class="text-[11px] text-zinc-500 mt-2">If preview looks blank, tap 🔄 Refresh or ↗ Open Full Screen.</p>
   </div>
 </div>
 
@@ -135,6 +133,6 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
