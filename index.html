@@ -11,6 +11,12 @@
 .typing span:nth-child(2){animation-delay:.2s}
 .typing span:nth-child(3){animation-delay:.4s}
 .step-done{color:#4ade80}
+/* WhatsApp Chat */
+.chat-bg{background:#0b141a;background-image:url('https://i.ibb.co/3sQz3xP/whatsapp-bg.png');background-size:300px;}
+.msg-user{background:#005c4b;color:white;border-radius:16px 16px 4px 16px;}
+.msg-ai{background:#202c33;color:white;border-radius:16px 16px 16px 4px;}
+.msg-time{font-size:10px;opacity:.6;float:right;margin-top:4px;margin-left:6px}
+.reply-quote{border-left:3px solid #00a884;background:rgba(0,0,0,.25);padding:6px 8px;border-radius:8px;font-size:12px;margin-bottom:6px}
 </style>
 </head>
 <body class="bg-black text-white font-sans">
@@ -32,32 +38,53 @@
 </div>
 
 <div id="view-builder" class="p-3 pb-32">
-  <div class="bg-zinc-900 rounded-3xl p-4">
-    <div class="flex justify-between items-start">
-      <div>
-        <h2 class="font-bold">What do you want to build?</h2>
-        <p class="text-xs text-zinc-400">Try 1 FREE demo build, no key needed. Then unlock unlimited.</p>
+  <!-- WHATSAPP CHAT CARD -->
+  <div class="bg-zinc-900 rounded-3xl overflow-hidden">
+    <!-- WhatsApp Header -->
+    <div class="flex items-center gap-3 bg-[#202c33] px-3 py-3">
+      <div class="relative">
+        <div class="w-10 h-10 bg-violet-600 rounded-full flex items-center justify-center text-lg font-bold">S</div>
+        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#202c33]"></div>
       </div>
-      <span id="demoBadge" class="bg-green-500/20 text-green-300 text-[11px] px-2 py-1 rounded-full font-bold">🎁 1 FREE Demo Left</span>
+      <div class="flex-1">
+        <p class="font-bold text-[15px] leading-none">SEER-AI ✨</p>
+        <p id="onlineStatus" class="text-[11px] text-green-400">online</p>
+      </div>
+      <span id="demoBadge" class="bg-green-500/20 text-green-300 text-[11px] px-2 py-1 rounded-full font-bold">🎁 1 FREE Demo</span>
     </div>
-    <div id="chatBox" class="h-[340px] overflow-y-auto mt-3 space-y-2 bg-black/50 rounded-2xl p-3 text-sm"></div>
-    <div id="buildStatus" class="hidden mt-3 bg-black rounded-2xl p-3 text-xs space-y-1">
+
+    <!-- Chat Area -->
+    <div id="chatBox" class="chat-bg h-[380px] overflow-y-auto p-3 space-y-2"></div>
+
+    <!-- Build Status -->
+    <div id="buildStatus" class="hidden mx-3 mb-2 bg-[#202c33] rounded-2xl p-3 text-xs space-y-1">
       <div id="step1">⏳ Understanding your idea...</div>
       <div id="step2">⏳ Designing layout + images...</div>
       <div id="step3">⏳ Writing code...</div>
       <div id="step4">⏳ Creating preview...</div>
     </div>
-    <div class="flex gap-2 mt-3">
-      <input id="promptInput" placeholder="Try demo: Create a todo app..." class="flex-1 bg-black rounded-xl px-3 py-3 text-sm outline-none border border-zinc-700" />
-      <button onclick="generate()" id="genBtn" class="bg-violet-600 px-4 rounded-xl font-bold text-sm">Send →</button>
+
+    <!-- Reply Preview Bar (WhatsApp style) -->
+    <div id="replyBar" class="hidden mx-3 mb-2 bg-[#202c33] rounded-xl p-2 flex justify-between items-center">
+      <div>
+        <p class="text-[11px] text-green-400 font-bold" id="replyBarName">Replying to SEER-AI</p>
+        <p class="text-xs text-zinc-300 truncate max-w-[250px]" id="replyBarText"></p>
+      </div>
+      <button onclick="cancelReply()" class="text-zinc-400 text-lg px-2">✕</button>
     </div>
-    <div class="flex gap-2 mt-2 flex-wrap">
-      <button onclick="quickPrompt('Create a coffee shop website with real photos')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">☕ Coffee Shop</button>
-      <button onclick="quickPrompt('Create a todo app')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">Todo App</button>
+
+    <!-- Input Bar -->
+    <div class="flex gap-2 p-3 bg-[#202c33]">
+      <input id="promptInput" placeholder="Type what you want to build..." class="flex-1 bg-[#2a3942] rounded-full px-4 py-3 text-sm outline-none" />
+      <button onclick="generate()" id="genBtn" class="bg-[#00a884] w-11 h-11 rounded-full font-bold text-lg flex items-center justify-center">➤</button>
+    </div>
+    <div class="flex gap-2 px-3 pb-3 bg-[#202c33] flex-wrap">
+      <button onclick="quickPrompt('Create a coffee shop website with real photos')" class="bg-[#2a3942] text-xs px-3 py-1.5 rounded-full">☕ Coffee Shop</button>
+      <button onclick="quickPrompt('Create a todo app')" class="bg-[#2a3942] text-xs px-3 py-1.5 rounded-full">Todo App</button>
       <button onclick="tryDemo()" class="bg-green-500 text-black text-xs px-3 py-1.5 rounded-full font-bold">🎁 Try FREE Demo</button>
       <button onclick="newProject()" class="bg-red-500/20 text-red-300 text-xs px-3 py-1.5 rounded-full">+ New Project</button>
     </div>
-    <p id="engineStatus" class="text-[11px] text-zinc-500 mt-2">Engine: Auto (Gemini → Groq backup)</p>
+    <p id="engineStatus" class="text-[11px] text-zinc-500 px-4 pb-3 bg-[#202c33]">Engine: Auto (Gemini → Groq backup)</p>
   </div>
 
   <div class="bg-zinc-900 rounded-3xl p-4 mt-3">
@@ -87,23 +114,20 @@
 <div id="keyModal" class="hidden fixed inset-0 bg-black/90 z-[999] flex items-center justify-center p-4 overflow-y-auto">
   <div class="bg-zinc-900 rounded-3xl p-6 max-w-md w-full text-center my-4">
     <h2 class="text-xl font-bold">🔑 Enter Your API Keys</h2>
-    <p class="text-xs text-zinc-400 mt-1">Upload your key file OR paste manually.<br>Keys saved only in YOUR browser.</p>
+    <p class="text-xs text-zinc-400 mt-1">Upload your key file OR paste manually.</p>
     <div class="bg-violet-600/20 border-2 border-dashed border-violet-500 rounded-2xl p-4 mt-4">
       <p class="font-bold text-sm">📂 Upload Key File</p>
-      <p class="text-[11px] text-zinc-400">We send you <b>seer-key.txt</b> after payment. Upload it here.</p>
+      <p class="text-[11px] text-zinc-400">Upload <b>seer-key.txt</b> we sent you.</p>
       <label class="block bg-violet-600 py-2.5 rounded-xl font-bold text-sm mt-2 cursor-pointer">Choose File - seer-key.txt / .json
         <input type="file" id="keyFileInput" accept=".txt,.json" class="hidden" onchange="handleKeyFile(event)" />
       </label>
       <p id="fileStatus" class="text-[11px] text-green-300 mt-1"></p>
-      <p class="text-[10px] text-zinc-500 mt-1">File format example:<br>gemini= AQ.xxx<br>groq= gsk_xxx</p>
     </div>
     <div class="text-xs text-zinc-500 my-3">— OR PASTE MANUALLY —</div>
     <label class="block text-left text-xs font-bold">1. Gemini Key</label>
     <input id="keyInput" placeholder="Paste Gemini AQ. key..." class="w-full bg-black rounded-xl px-3 py-3 text-sm mt-1 outline-none border border-zinc-700" />
-    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="block text-left text-[11px] text-violet-400 mt-1">Get FREE Gemini key →</a>
     <label class="block text-left text-xs font-bold mt-4">2. Groq Key</label>
     <input id="groqInput" placeholder="Paste Groq gsk_ key..." class="w-full bg-black rounded-xl px-3 py-3 text-sm mt-1 outline-none border border-zinc-700" />
-    <a href="https://console.groq.com/keys" target="_blank" class="block text-left text-[11px] text-violet-400 mt-1">Get FREE Groq key →</a>
     <button onclick="saveUserKey()" class="w-full bg-white text-black py-3 rounded-xl font-bold text-sm mt-4">✅ Unlock SEER-AI</button>
     <button onclick="showTab('payment'); closeKeyModal();" class="w-full bg-violet-600 py-3 rounded-xl font-bold text-sm mt-2">💳 Pay First - Get Key File</button>
     <button onclick="closeKeyModal()" class="text-zinc-500 text-xs mt-3">Close</button>
