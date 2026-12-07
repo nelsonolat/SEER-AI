@@ -1,4 +1,6 @@
-// SEER-AI - Updated: No hard-coded key. Safe for GitHub.
+// SEER-AI - app.js v3
+// ✅ No hard-coded key - Safe for GitHub
+// ✅ Auto-fallback: if 1 model is busy, tries next model
 // User pastes their own key in the website. Saved in localStorage only.
 
 // ===== API KEY SYSTEM =====
@@ -25,6 +27,11 @@ function saveUserKey(){
     addMsg("🔑 API Key saved! You are unlocked. Now describe your website!", false);
   }, 800);
 }
+function removeKey(){
+  localStorage.removeItem('seer_gemini_key');
+  document.getElementById('keyInput').value = "";
+  document.getElementById('keyStatus').innerText = "Key removed. Paste a new one to continue.";
+}
 
 // ===== TABS =====
 function showTab(tab){
@@ -49,35 +56,63 @@ function quickPrompt(t){
   generate();
 }
 
-// ===== GEMINI CALL =====
+// ===== GEMINI CALL - WITH FALLBACK =====
 async function callGemini(prompt){
   const GEMINI_API_KEY = getApiKey();
   if(!GEMINI_API_KEY) throw new Error("NO_API_KEY");
 
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": GEMINI_API_KEY
-    },
-    body: JSON.stringify({
-      contents: [{
-        parts: [{
-          text: `You are SEER-AI, an expert web developer. Build a complete single-file HTML website for: ${prompt}. Return ONLY full HTML code, no markdown, no explanation. Use Tailwind CDN, modern design, working JavaScript.`
-        }]
-      }]
-    })
-  });
-  const data = await res.json();
-  if(!res.ok){
-    if(res.status === 400 || res.status === 401) throw new Error("API key not valid. Please pass a valid API key. - Check your key or paste a new one.");
-    if(res.status === 429) throw new Error("Quota exceeded - free limit reached. Try again later or use a new key.");
-    throw new Error(data.error?.message || "Gemini error");
+  // Try these in order - if 1st is busy, try 2nd, then 3rd
+  const MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash"
+  ];
+
+  const systemText = `You are SEER-AI, an expert web developer. Build a complete single-file HTML website for: ${prompt}. Return ONLY full HTML code, no markdown, no explanation. Use Tailwind CDN, modern design, working JavaScript.`;
+
+  let lastError = "";
+
+  for(const model of MODELS){
+    for(let attempt = 0; attempt < 2; attempt++){
+      try{
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY
+          },
+          body: JSON.stringify({ contents: [{ parts: [{ text: systemText }] }] })
+        });
+        const data = await res.json();
+
+        if(res.ok){
+          let code = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          code = code.replace(/```html/g,"").replace(/```/g,"").trim();
+          return code;
+        }
+
+        // Model overloaded - try next model
+        if(res.status === 503){
+          console.log(`Model ${model} busy (503), trying next...`);
+          lastError = "Model busy, trying another model...";
+          break;
+        }
+        if(res.status === 400 || res.status === 401) throw new Error("API key not valid. Please pass a valid API key. - Check your key or paste a new one.");
+        if(res.status === 429){
+          lastError = "Quota exceeded - free limit reached.";
+          await new Promise(r => setTimeout(r, 2000));
+          continue;
+        }
+        throw new Error(data.error?.message || "Gemini error");
+
+      } catch(e){
+        lastError = e.message;
+        if(e.message.includes("API key not valid")) throw e;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
   }
-  let code = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-  code = code.replace(/```html/g,"").replace(/```/g,"").trim();
-  return code;
+  throw new Error("All models are busy right now (high demand). Please try again in 1-2 minutes - this is temporary.");
 }
 
 let lastCode = "";
