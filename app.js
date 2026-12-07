@@ -1,4 +1,5 @@
-// SEER-AI v7 - WhatsApp Chat + Reply Mode + Demo + Key File
+// SEER-AI v7 - WhatsApp Chat + Reply + Demo + Key File + Preview Fix
+// NO llama-3.3 model here - Groq uses gpt-oss models only
 
 function getApiKey(){ return localStorage.getItem('seer_gemini_key') || ""; }
 function getGroqKey(){ return localStorage.getItem('seer_groq_key') || ""; }
@@ -58,7 +59,6 @@ let lastCode=""; let chatHistory=[]; let replyTo=null;
 
 function getTime(){ const d=new Date(); let h=d.getHours(), m=d.getMinutes().toString().padStart(2,'0'); let ap=h>=12?'PM':'AM'; h=h%12||12; return `${h}:${m} ${ap}`; }
 
-// ===== WHATSAPP STYLE MESSAGES + REPLY =====
 function addMsg(text, isUser, quoted=null){
   const box=document.getElementById('chatBox');
   const wrap=document.createElement('div');
@@ -69,9 +69,8 @@ function addMsg(text, isUser, quoted=null){
   if(quoted){ html+=`<div class="reply-quote"><b>${quoted.from}</b><br>${quoted.text.slice(0,120)}</div>`; }
   html+=`<span>${text}</span><span class="msg-time">${getTime()} ${isUser?'✓✓':''}</span>`;
   bubble.innerHTML=html;
-  // Reply button - tap to reply like WhatsApp
   const replyBtn=document.createElement('button');
-  replyBtn.innerText="↩️";
+  replyBtn.innerText="↩️ Reply";
   replyBtn.className="text-[11px] opacity-60 mt-1 block "+(isUser?"ml-auto":"");
   replyBtn.onclick=()=>{ setReply(isUser?"You":"SEER-AI", text); };
   const col=document.createElement('div'); col.className="flex flex-col "+(isUser?"items-end":"items-start");
@@ -158,6 +157,23 @@ async function callGroq(prompt, isEdit){
   throw new Error("All Groq models failed - try again");
 }
 
+function setPreview(code){
+  const frame=document.getElementById('previewFrame');
+  frame.srcdoc="";
+  setTimeout(()=>{ frame.srcdoc=code; }, 150);
+}
+function refreshPreview(){
+  if(!lastCode){ alert("Build something first!"); return; }
+  setPreview(lastCode);
+  addMsg("🔄 Preview refreshed!", false);
+}
+function openPreviewNewTab(){
+  if(!lastCode){ alert("Build something first!"); return; }
+  const blob=new Blob([lastCode],{type:"text/html"});
+  const url=URL.createObjectURL(blob);
+  window.open(url,'_blank');
+}
+
 async function generate(){
   const input=document.getElementById('promptInput');
   const prompt=input.value.trim(); if(!prompt) return;
@@ -168,7 +184,7 @@ async function generate(){
     showTyping(); showBuildStatus();
     const msg=addMsg("🎁 FREE Demo - Building your preview...",false);
     setTimeout(()=>{
-      const code=getDemoCode(prompt); lastCode=code; document.getElementById('previewFrame').srcdoc=code;
+      const code=getDemoCode(prompt); lastCode=code; setPreview(code);
       localStorage.setItem('seer_demo_used','1'); hideTyping(); hideBuildStatus(); updateDemoBadge(); updateEngineStatus();
       msg.innerText="✅ Demo Done! That was your 1 FREE demo. Upload your key file to unlock unlimited."; addMsg("🔒 Demo used. Upload your key file in 🔑 API Keys to continue.",false);
       btn.innerText="➤"; btn.disabled=false;
@@ -188,9 +204,14 @@ async function generate(){
       if(getGroqKey()){ code=await callGroq(prompt,isEdit); usedEngine="Groq ⚡ (Backup)"; }
       else{ if(gemErr.message==="GEMINI_KEY_INVALID") throw new Error("Gemini key not valid. Upload your key file again."); throw new Error("Gemini busy and no Groq key. Add Groq key for backup."); }
     }
+    if(!code || code.length < 100){
+      hideTyping(); hideBuildStatus();
+      addMsg("⚠️ AI returned empty code. Tap 🔄 Refresh or try again - Groq was busy.", false);
+      btn.innerText="➤"; btn.disabled=false; return;
+    }
     lastCode=code; chatHistory.push("AI: Built with "+usedEngine);
-    document.getElementById('previewFrame').srcdoc=code; hideTyping(); hideBuildStatus();
-    statusMsg.innerText=`✅ Done with ${usedEngine}! Check preview - reply to any message to edit it.`;
+    setPreview(code); hideTyping(); hideBuildStatus();
+    statusMsg.innerText=`✅ Done with ${usedEngine}! Check preview below - tap ↩️ Reply on any message to edit it, or ↗ Open Full Screen.`;
   }catch(e){ hideTyping(); hideBuildStatus(); addMsg("❌ "+e.message,false); if(e.message.includes("not valid")) openKeyModal(); }
   btn.innerText="➤"; btn.disabled=false;
 }
@@ -201,6 +222,6 @@ function downloadSite(){
 }
 window.onload=()=>{
   updateDemoBadge(); updateEngineStatus();
-  addMsg("👋 Hi! I'm SEER-AI. Chat with me like WhatsApp — tell me what to build. Tap ↩️ on any message to reply to it and edit that part.",false);
+  addMsg("👋 Hi! I'm SEER-AI. Chat with me like WhatsApp — tell me what to build. Tap ↩️ Reply on any message to reply to it and edit that part.",false);
   document.getElementById('promptInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter') generate(); });
 };
