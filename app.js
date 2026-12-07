@@ -1,13 +1,11 @@
-// SEER-AI v7 - WhatsApp Chat + Reply + Demo + Key File + Preview Fix
-// NO llama-3.3 model here - Groq uses gpt-oss models only
+// SEER-AI v10 - REAL Gemini Image Generator + WhatsApp Chat + Groq Code
 
 function getApiKey(){ return localStorage.getItem('seer_gemini_key') || ""; }
 function getGroqKey(){ return localStorage.getItem('seer_groq_key') || ""; }
 function hasAnyKey(){ return !!(getApiKey() || getGroqKey()); }
 function demoUsed(){ return localStorage.getItem('seer_demo_used') === '1'; }
 function updateDemoBadge(){
-  const b = document.getElementById('demoBadge');
-  if(!b) return;
+  const b = document.getElementById('demoBadge'); if(!b) return;
   if(hasAnyKey()){ b.innerText = "✅ Pro"; b.className = "bg-violet-600 text-white text-[11px] px-2 py-1 rounded-full font-bold"; }
   else if(demoUsed()){ b.innerText = "🔒 Demo Used"; b.className = "bg-red-500/20 text-red-300 text-[11px] px-2 py-1 rounded-full font-bold"; }
   else { b.innerText = "🎁 1 FREE Demo"; b.className = "bg-green-500/20 text-green-300 text-[11px] px-2 py-1 rounded-full font-bold"; }
@@ -22,7 +20,7 @@ function saveUserKey(){
   if(q) localStorage.setItem('seer_groq_key', q);
   document.getElementById('keyStatus').innerText = "✅ Saved! Unlocked!";
   updateDemoBadge(); updateEngineStatus();
-  setTimeout(()=>{ closeKeyModal(); addMsg("🔑 Keys saved! Unlimited building unlocked!", false); }, 800);
+  setTimeout(()=>{ closeKeyModal(); addMsg("🔑 Keys saved! Unlimited building + Gemini Images unlocked!", false); }, 800);
 }
 function handleKeyFile(event){
   const file = event.target.files[0]; if(!file) return;
@@ -45,39 +43,32 @@ function handleKeyFile(event){
 function updateEngineStatus(){
   const el=document.getElementById('engineStatus'); if(!el) return;
   const g=!!getApiKey(), q=!!getGroqKey();
-  el.innerText=g&&q?"Engine: Dual ON — Gemini + Groq + Pollinations Images 🖼️":g?"Engine: Gemini only — Add Groq for backup":q?"Engine: Groq only":demoUsed()?"Engine: Locked — Add keys to continue":"Engine: Demo Mode — 1 Free Build";
+  el.innerText=g&&q?"Engine: Gemini Images 🎨 + Gemini/Groq Code ⚡":g?"Engine: Gemini only (Images + Code)":q?"Engine: Groq only (No Images - Add Gemini for Images)":demoUsed()?"Engine: Locked — Add keys":"Engine: Demo Mode — 1 Free Build";
 }
 function showTab(tab){
   document.getElementById('view-builder').classList.toggle('hidden', tab!=='builder');
+  document.getElementById('view-images').classList.toggle('hidden', tab!=='images');
   document.getElementById('view-payment').classList.toggle('hidden', tab!=='payment');
-  document.getElementById('tab-builder').className=tab==='builder'?"bg-white text-black px-4 py-2 rounded-full text-xs font-bold":"bg-zinc-800 px-4 py-2 rounded-full text-xs font-bold";
-  document.getElementById('tab-payment').className=tab==='payment'?"bg-white text-black px-4 py-2 rounded-full text-xs font-bold":"bg-zinc-800 px-4 py-2 rounded-full text-xs font-bold";
+  document.getElementById('tab-builder').className=tab==='builder'?"bg-white text-black px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap":"bg-zinc-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap";
+  document.getElementById('tab-images').className=tab==='images'?"bg-white text-black px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap":"bg-zinc-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap";
+  document.getElementById('tab-payment').className=tab==='payment'?"bg-white text-black px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap":"bg-zinc-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap";
   window.scrollTo(0,0);
 }
 
-let lastCode=""; let chatHistory=[]; let replyTo=null;
+let lastCode=""; let chatHistory=[]; let replyTo=null; let lastImagePrompt=""; let currentGeneratedImage=""; let lastSitePrompt="";
+let imageStyle = "photorealistic, high quality, professional photography";
 
 function getTime(){ const d=new Date(); let h=d.getHours(), m=d.getMinutes().toString().padStart(2,'0'); let ap=h>=12?'PM':'AM'; h=h%12||12; return `${h}:${m} ${ap}`; }
-
 function addMsg(text, isUser, quoted=null){
   const box=document.getElementById('chatBox');
-  const wrap=document.createElement('div');
-  wrap.className=isUser?"flex justify-end":"flex justify-start";
-  const bubble=document.createElement('div');
-  bubble.className=(isUser?"msg-user":"msg-ai")+" max-w-[85%] px-3 py-2 text-[14px] leading-snug shadow";
-  let html="";
-  if(quoted){ html+=`<div class="reply-quote"><b>${quoted.from}</b><br>${quoted.text.slice(0,120)}</div>`; }
-  html+=`<span>${text}</span><span class="msg-time">${getTime()} ${isUser?'✓✓':''}</span>`;
-  bubble.innerHTML=html;
-  const replyBtn=document.createElement('button');
-  replyBtn.innerText="↩️ Reply";
-  replyBtn.className="text-[11px] opacity-60 mt-1 block "+(isUser?"ml-auto":"");
+  const wrap=document.createElement('div'); wrap.className=isUser?"flex justify-end":"flex justify-start";
+  const bubble=document.createElement('div'); bubble.className=(isUser?"msg-user":"msg-ai")+" max-w-[85%] px-3 py-2 text-[14px] leading-snug shadow";
+  let html=""; if(quoted){ html+=`<div class="reply-quote"><b>${quoted.from}</b><br>${quoted.text.slice(0,120)}</div>`; }
+  html+=`<span>${text}</span><span class="msg-time">${getTime()} ${isUser?'✓✓':''}</span>`; bubble.innerHTML=html;
+  const replyBtn=document.createElement('button'); replyBtn.innerText="↩️ Reply"; replyBtn.className="text-[11px] opacity-60 mt-1 block "+(isUser?"ml-auto":"");
   replyBtn.onclick=()=>{ setReply(isUser?"You":"SEER-AI", text); };
   const col=document.createElement('div'); col.className="flex flex-col "+(isUser?"items-end":"items-start");
-  col.appendChild(bubble); col.appendChild(replyBtn);
-  wrap.appendChild(col);
-  box.appendChild(wrap); box.scrollTop=box.scrollHeight;
-  return bubble;
+  col.appendChild(bubble); col.appendChild(replyBtn); wrap.appendChild(col); box.appendChild(wrap); box.scrollTop=box.scrollHeight; return bubble;
 }
 function setReply(from, text){
   replyTo={from, text};
@@ -87,40 +78,111 @@ function setReply(from, text){
   document.getElementById('promptInput').focus();
   document.getElementById('promptInput').placeholder="Replying... e.g. Change the color to blue";
 }
-function cancelReply(){
-  replyTo=null; document.getElementById('replyBar').classList.add('hidden');
-  document.getElementById('promptInput').placeholder="Type what you want to build...";
-}
+function cancelReply(){ replyTo=null; document.getElementById('replyBar').classList.add('hidden'); document.getElementById('promptInput').placeholder="Type what you want to build..."; }
 function showTyping(){
-  const box=document.getElementById('chatBox');
-  const div=document.createElement('div'); div.id="typingBubble"; div.className="flex justify-start";
+  const box=document.getElementById('chatBox'); const div=document.createElement('div'); div.id="typingBubble"; div.className="flex justify-start";
   div.innerHTML=`<div class="msg-ai px-3 py-2 typing"><span class="flex gap-1"><span>●</span><span>●</span><span>●</span></span></div>`;
-  box.appendChild(div); box.scrollTop=box.scrollHeight;
-  document.getElementById('onlineStatus').innerText="typing...";
+  box.appendChild(div); box.scrollTop=box.scrollHeight; document.getElementById('onlineStatus').innerText="typing...";
 }
 function hideTyping(){ const t=document.getElementById('typingBubble'); if(t) t.remove(); document.getElementById('onlineStatus').innerText="online"; }
-
 function quickPrompt(t){ document.getElementById('promptInput').value=t; generate(); }
 function newProject(){ lastCode=""; chatHistory=[]; replyTo=null; cancelReply(); document.getElementById('previewFrame').srcdoc=""; addMsg("🆕 New project started! What do you want to build?", false); }
 function showBuildStatus(){
   document.getElementById('buildStatus').classList.remove('hidden');
   const steps=['step1','step2','step3','step4'];
-  const texts=["Understanding your idea...","Designing layout + images...","Writing code...","Creating preview..."];
+  const texts=["Understanding your idea...","Generating AI hero image with Gemini...","Writing code...","Creating preview..."];
   steps.forEach((id,i)=>{ document.getElementById(id).innerText="⏳ "+texts[i]; document.getElementById(id).className=""; });
-  steps.forEach((id,i)=>{ setTimeout(()=>{ document.getElementById(id).innerText="✅ "+texts[i]; document.getElementById(id).className="step-done"; }, (i+1)*900); });
+  steps.forEach((id,i)=>{ setTimeout(()=>{ document.getElementById(id).innerText="✅ "+texts[i]; document.getElementById(id).className="step-done"; }, (i+1)*1200); });
 }
 function hideBuildStatus(){ setTimeout(()=>{ document.getElementById('buildStatus').classList.add('hidden'); }, 800); }
+
+// ===== REAL GEMINI IMAGE GENERATOR =====
+async function generateGeminiImage(prompt, style="photorealistic, high quality, professional photography"){
+  const KEY=getApiKey(); if(!KEY) throw new Error("No Gemini key - add your key to generate images");
+  const fullPrompt = `Generate an image: ${prompt}. Style: ${style}. High quality, detailed, no text, no watermark, no logo.`;
+  // Try both image models - Google changes names often
+  const MODELS=["gemini-2.0-flash-preview-image-generation","gemini-2.5-flash-image"];
+  for(const model of MODELS){
+    try{
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+        method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":KEY},
+        body: JSON.stringify({ contents:[{ parts:[{ text: fullPrompt }] }], generationConfig:{ responseModalities:["TEXT","IMAGE"] } })
+      });
+      const data=await res.json();
+      if(res.ok){
+        for(const part of data.candidates?.[0]?.content?.parts || []){
+          if(part.inlineData && part.inlineData.data){
+            return "data:"+ (part.inlineData.mimeType||"image/png") + ";base64," + part.inlineData.data;
+          }
+        }
+      } else {
+        console.log("Gemini image model failed:", model, data.error?.message);
+        if(res.status===401) throw new Error("Gemini key invalid");
+        continue;
+      }
+    }catch(e){ if(e.message.includes("invalid")) throw e; continue; }
+  }
+  throw new Error("Gemini image generation failed - your key may not have image access yet. Try again in 1 min or use a new Gemini key.");
+}
+
+function setImageStyle(s){ imageStyle=s; document.getElementById('imagePromptInput').placeholder = "e.g. " + (s.includes("Logo")?"A coffee shop logo...":s.includes("anime")?"A girl with...":s.includes("3D")?"A cute robot...":"A luxury coffee shop..."); }
+async function generateSingleImage(){
+  const input=document.getElementById('imagePromptInput');
+  const prompt=input.value.trim(); if(!prompt){ document.getElementById('imageStatus').innerText="⚠️ Type what you want to draw first"; return; }
+  if(!getApiKey()){ document.getElementById('imageStatus').innerText="🔒 Add your Gemini key first to generate images"; openKeyModal(); return; }
+  const btn=document.getElementById('genImageBtn'); btn.innerText="🎨 Drawing with Gemini... (15-30 sec)"; btn.disabled=true;
+  document.getElementById('imageStatus').innerText="🎨 Gemini is drawing your image... Please wait 15-30 seconds...";
+  try{
+    const imgData = await generateGeminiImage(prompt, imageStyle);
+    currentGeneratedImage = imgData;
+    document.getElementById('generatedImage').src = imgData;
+    document.getElementById('imageResult').classList.remove('hidden');
+    document.getElementById('imageStatus').innerText="✅ Done! Your AI image is ready.";
+    // Add to gallery
+    const gal=document.getElementById('imageGallery');
+    const im=document.createElement('img'); im.src=imgData; im.className="w-full h-32 object-cover rounded-xl cursor-pointer"; im.onclick=()=>{ currentGeneratedImage=imgData; document.getElementById('generatedImage').src=imgData; document.getElementById('imageResult').classList.remove('hidden'); };
+    gal.prepend(im);
+  }catch(e){ document.getElementById('imageStatus').innerText="❌ "+e.message; }
+  btn.innerText="🎨 Generate Image with Gemini"; btn.disabled=false;
+}
+function downloadGeneratedImage(){
+  if(!currentGeneratedImage) return;
+  const a=document.createElement('a'); a.href=currentGeneratedImage; a.download="seer-ai-image.png"; a.click();
+}
+function useImageInSite(){
+  if(!currentGeneratedImage){ alert("Generate an image first"); return; }
+  if(!lastCode){ alert("Build a website first, then use this image"); showTab('builder'); return; }
+  // Replace first image in site with this AI image
+  lastCode = lastCode.replace(/<img[^>]*>/, `<img src="${currentGeneratedImage}" class="w-full h-64 object-cover rounded-2xl" />`);
+  setPreview(lastCode);
+  showTab('builder');
+  addMsg("🎨 AI image inserted into your website!", false);
+}
+async function regenerateHeroImage(){
+  if(!lastSitePrompt){ alert("Build a site first"); return; }
+  if(!getApiKey()){ openKeyModal(); return; }
+  addMsg("🎨 Regenerating hero image with Gemini...", false);
+  try{
+    const img = await generateGeminiImage("Hero image for: " + lastSitePrompt, imageStyle);
+    // Replace first img tag
+    if(lastCode.includes("<img")){
+      lastCode = lastCode.replace(/src="[^"]*"/, `src="${img}"`);
+      setPreview(lastCode);
+      addMsg("✅ New hero image generated!", false);
+    }
+  }catch(e){ addMsg("❌ "+e.message, false); }
+}
 
 function getDemoCode(prompt){
   const lower=prompt.toLowerCase();
   if(lower.includes('todo')){ return `<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-zinc-950 text-white min-h-screen p-6"><div class="max-w-md mx-auto"><h1 class="text-3xl font-bold text-center">✅ My Todo App</h1><p class="text-center text-zinc-400 text-sm">Demo Build by SEER-AI</p><div class="flex gap-2 mt-6"><input id="inp" placeholder="Add task..." class="flex-1 bg-zinc-900 rounded-xl px-3 py-3"><button onclick="add()" class="bg-violet-600 px-4 rounded-xl font-bold">Add</button></div><ul id="list" class="mt-4 space-y-2"></ul></div><script>function add(){let v=document.getElementById('inp').value;if(!v)return;let li=document.createElement('li');li.className='bg-zinc-900 p-3 rounded-xl flex justify-between';li.innerHTML='<span>'+v+'</span><button onclick="this.parentElement.remove()" class="text-red-400">Delete</button>';document.getElementById('list').appendChild(li);document.getElementById('inp').value='';}<\/script></body></html>`; }
-  if(lower.includes('coffee')||lower.includes('shop')||lower.includes('restaurant')){ return `<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-amber-50 text-zinc-900"><div class="max-w-3xl mx-auto p-6 text-center"><h1 class="text-4xl font-bold">☕ SEER Coffee Shop</h1><p class="text-zinc-500 mt-2">Demo Build - Unlock to edit</p><img src="https://image.pollinations.ai/prompt/cozy-coffee-shop-interior?width=800&height=400&nologo=true" class="w-full h-64 object-cover rounded-3xl mt-4"><div class="grid grid-cols-3 gap-3 mt-4"><div class="bg-white p-4 rounded-2xl shadow"><p class="font-bold">Espresso</p><p>$3.50</p></div><div class="bg-white p-4 rounded-2xl shadow"><p class="font-bold">Latte</p><p>$4.50</p></div><div class="bg-white p-4 rounded-2xl shadow"><p class="font-bold">Cappuccino</p><p>$4.00</p></div></div><button class="bg-black text-white px-6 py-3 rounded-full mt-6 font-bold">Order Now</button></div></body></html>`; }
-  return `<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-violet-600 text-white min-h-screen flex items-center justify-center p-6"><div class="bg-white text-black rounded-3xl p-8 max-w-md w-full text-center"><h1 class="text-3xl font-bold">✨ Your Website</h1><p class="text-zinc-500 mt-2">Demo Build for: ${prompt}</p><img src="https://image.pollinations.ai/prompt/modern-website-design-colorful?width=800&height=400&nologo=true" class="w-full h-48 object-cover rounded-2xl mt-4"><p class="mt-4 text-sm">This is your FREE demo. Unlock SEER-AI for unlimited builds.</p><button class="bg-violet-600 text-white px-6 py-3 rounded-full mt-4 font-bold">Get Started</button></div></body></html>`;
+  return `<!DOCTYPE html><html><head><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-violet-600 text-white min-h-screen flex items-center justify-center p-6"><div class="bg-white text-black rounded-3xl p-8 max-w-md w-full text-center"><h1 class="text-3xl font-bold">✨ Your Website</h1><p class="text-zinc-500 mt-2">Demo Build for: ${prompt}</p><img src="https://picsum.photos/seed/demo/800/400" class="w-full h-48 object-cover rounded-2xl mt-4"><p class="mt-4 text-sm">This is your FREE demo. Unlock SEER-AI for unlimited builds + Gemini AI Images.</p></div></body></html>`;
 }
 function tryDemo(){ if(hasAnyKey()){ addMsg("✅ You are already unlocked - just type what you want!", false); return; } if(demoUsed()){ addMsg("🔒 Demo already used. Please unlock with your key file.", false); openKeyModal(); return; } document.getElementById('promptInput').value="Create a todo app"; generate(); }
 
 function buildSystemPrompt(prompt, isEdit){
-  const imageRule=`IMAGES: Use Pollinations AI: https://image.pollinations.ai/prompt/{description}?width=800&height=500&nologo=true . Use 3-6 images. NEVER grey boxes.`;
+  // Tell AI to use placeholder for hero image - we will replace with REAL Gemini image
+  const imageRule=`IMAGES: Use this exact placeholder for the main hero image: <img src="GEMINI_HERO_IMAGE" class="w-full h-64 object-cover rounded-2xl" />. For other images, use https://picsum.photos/seed/{word}/800/500. NEVER use Pollinations. NEVER grey boxes.`;
   const replyContext = replyTo ? `USER IS REPLYING TO THIS MESSAGE: "${replyTo.text}" - Focus your edit on that message. ` : "";
   if(isEdit && lastCode) return `You are SEER-AI. MODIFY this website. ${replyContext} PREVIOUS CODE: ${lastCode.slice(0,15000)} USER WANTS: "${prompt}" HISTORY: ${chatHistory.slice(-6).join("\n")} ${imageRule} Return ONLY FULL updated HTML, no markdown.`;
   return `You are SEER-AI. Build complete single-file HTML for: ${prompt}. ${replyContext} ${imageRule} Return ONLY full HTML, no markdown. Tailwind CDN, modern, vibrant, working JS.`;
@@ -157,27 +219,14 @@ async function callGroq(prompt, isEdit){
   throw new Error("All Groq models failed - try again");
 }
 
-function setPreview(code){
-  const frame=document.getElementById('previewFrame');
-  frame.srcdoc="";
-  setTimeout(()=>{ frame.srcdoc=code; }, 150);
-}
-function refreshPreview(){
-  if(!lastCode){ alert("Build something first!"); return; }
-  setPreview(lastCode);
-  addMsg("🔄 Preview refreshed!", false);
-}
-function openPreviewNewTab(){
-  if(!lastCode){ alert("Build something first!"); return; }
-  const blob=new Blob([lastCode],{type:"text/html"});
-  const url=URL.createObjectURL(blob);
-  window.open(url,'_blank');
-}
+function setPreview(code){ const frame=document.getElementById('previewFrame'); frame.srcdoc=""; setTimeout(()=>{ frame.srcdoc=code; }, 150); }
+function refreshPreview(){ if(!lastCode){ alert("Build something first!"); return; } setPreview(lastCode); addMsg("🔄 Preview refreshed!", false); }
+function openPreviewNewTab(){ if(!lastCode){ alert("Build something first!"); return; } const blob=new Blob([lastCode],{type:"text/html"}); const url=URL.createObjectURL(blob); window.open(url,'_blank'); }
 
 async function generate(){
   const input=document.getElementById('promptInput');
   const prompt=input.value.trim(); if(!prompt) return;
-  const currentReply = replyTo;
+  const currentReply = replyTo; lastSitePrompt = prompt;
   if(!hasAnyKey() && !demoUsed()){
     addMsg(prompt,true,currentReply); input.value=""; cancelReply();
     const btn=document.getElementById('genBtn'); btn.innerText="..."; btn.disabled=true;
@@ -186,7 +235,7 @@ async function generate(){
     setTimeout(()=>{
       const code=getDemoCode(prompt); lastCode=code; setPreview(code);
       localStorage.setItem('seer_demo_used','1'); hideTyping(); hideBuildStatus(); updateDemoBadge(); updateEngineStatus();
-      msg.innerText="✅ Demo Done! That was your 1 FREE demo. Upload your key file to unlock unlimited."; addMsg("🔒 Demo used. Upload your key file in 🔑 API Keys to continue.",false);
+      msg.innerText="✅ Demo Done! Unlock to get Real Gemini AI Images."; addMsg("🔒 Demo used. Upload your key file for unlimited + AI Images.",false);
       btn.innerText="➤"; btn.disabled=false;
     },2800); return;
   }
@@ -195,7 +244,7 @@ async function generate(){
   addMsg(prompt,true,currentReply); chatHistory.push("User: "+prompt + (currentReply?` [Replying to: ${currentReply.text}]`:"")); input.value=""; cancelReply();
   const btn=document.getElementById('genBtn'); btn.innerText="..."; btn.disabled=true;
   showTyping(); showBuildStatus();
-  const statusMsg=addMsg(isEdit?"✏️ Editing your site...":"✨ Building...",false);
+  const statusMsg=addMsg(isEdit?"✏️ Editing your site...":"✨ Building + Generating AI Image...",false);
   try{
     let code="", usedEngine="";
     try{ code=await callGemini(prompt,isEdit); usedEngine="Gemini ⚡"; }
@@ -204,14 +253,27 @@ async function generate(){
       if(getGroqKey()){ code=await callGroq(prompt,isEdit); usedEngine="Groq ⚡ (Backup)"; }
       else{ if(gemErr.message==="GEMINI_KEY_INVALID") throw new Error("Gemini key not valid. Upload your key file again."); throw new Error("Gemini busy and no Groq key. Add Groq key for backup."); }
     }
-    if(!code || code.length < 100){
-      hideTyping(); hideBuildStatus();
-      addMsg("⚠️ AI returned empty code. Tap 🔄 Refresh or try again - Groq was busy.", false);
-      btn.innerText="➤"; btn.disabled=false; return;
+    if(!code || code.length < 100){ hideTyping(); hideBuildStatus(); addMsg("⚠️ AI returned empty code. Try again.", false); btn.innerText="➤"; btn.disabled=false; return; }
+
+    // ===== GENERATE REAL GEMINI HERO IMAGE =====
+    if(code.includes("GEMINI_HERO_IMAGE") && getApiKey() && !isEdit){
+      statusMsg.innerText="🎨 Generating your real AI hero image with Gemini... (15-30 sec)";
+      try{
+        const heroImg = await generateGeminiImage("Hero image for website about: " + prompt, "photorealistic, high quality, professional photography, beautiful lighting");
+        code = code.replaceAll("GEMINI_HERO_IMAGE", heroImg);
+        statusMsg.innerText=`✅ Done! Real Gemini AI Image + Code with ${usedEngine}!`;
+      }catch(imgErr){
+        console.log("Image failed, using fallback:", imgErr.message);
+        code = code.replaceAll("GEMINI_HERO_IMAGE", "https://picsum.photos/seed/"+encodeURIComponent(prompt)+"/800/500");
+        statusMsg.innerText=`✅ Done with ${usedEngine}! (AI image failed, used fallback - tap 🎨 Regenerate Hero Image)`;
+      }
+    } else {
+      code = code.replaceAll("GEMINI_HERO_IMAGE", "https://picsum.photos/seed/"+encodeURIComponent(prompt)+"/800/500");
     }
+
     lastCode=code; chatHistory.push("AI: Built with "+usedEngine);
     setPreview(code); hideTyping(); hideBuildStatus();
-    statusMsg.innerText=`✅ Done with ${usedEngine}! Check preview below - tap ↩️ Reply on any message to edit it, or ↗ Open Full Screen.`;
+    if(!statusMsg.innerText.includes("Done")) statusMsg.innerText=`✅ Done with ${usedEngine}! Check preview - tap ↩️ Reply to edit, or 🎨 Regenerate Hero Image for a new AI image.`;
   }catch(e){ hideTyping(); hideBuildStatus(); addMsg("❌ "+e.message,false); if(e.message.includes("not valid")) openKeyModal(); }
   btn.innerText="➤"; btn.disabled=false;
 }
@@ -222,6 +284,7 @@ function downloadSite(){
 }
 window.onload=()=>{
   updateDemoBadge(); updateEngineStatus();
-  addMsg("👋 Hi! I'm SEER-AI. Chat with me like WhatsApp — tell me what to build. Tap ↩️ Reply on any message to reply to it and edit that part.",false);
+  addMsg("👋 Hi! I'm SEER-AI. I can now draw REAL images with Gemini! Build a site and I'll generate a custom hero image, or go to 🎨 AI Images tab to draw anything.",false);
   document.getElementById('promptInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter') generate(); });
+  const imgInput=document.getElementById('imagePromptInput'); if(imgInput) imgInput.addEventListener('keydown',(e)=>{ if(e.key==='Enter') generateSingleImage(); });
 };
