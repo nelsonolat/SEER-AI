@@ -1,11 +1,13 @@
 // ============================================================
-// 👉👉👉 PASTE YOUR GEMINI API KEY HERE 👈👈👈
+// 👉👉👉 PASTE YOUR NEW GEMINI API KEY HERE 👈👈👈
 // Get it free from: https://aistudio.google.com/app/apikey
+// ⚠️ NEVER share your key in chat - delete old key if leaked!
 // ============================================================
-const GEMINI_API_KEY = "AQ.Ab8RN6L1tsImLF3uzhF8zYL7dDFUlLeyN7oLpidINYNji2n2uA";
+const GEMINI_API_KEY = "AQ.Ab8RN6KanFcoaGkZ7VrmgJUpt7rro1pVWKfEtVZ7OCW4ce6ukQ";
 //  ============================================================
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+// ✅ FIXED: Old gemini-2.5-flash is retired for new users
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + GEMINI_API_KEY;
 const SYSTEM_PROMPT = "You are SEER-AI, a world-class senior web developer. Return ONLY a complete single HTML file. No markdown, no explanation. Start with <!DOCTYPE html>. Use Tailwind via CDN or inline style. Make it beautiful, modern, mobile-responsive. ALL buttons must WORK with real JavaScript. If shop: include working Add to Cart, Cart counter, Total, Buy Now, Checkout. If app: make all features functional. IMPORTANT: Do NOT use external script files, put all JS inside one script tag at bottom of body.";
 let demoUser = JSON.parse(localStorage.getItem('seer_user') || 'null');
@@ -58,7 +60,7 @@ function buildFallbackHTML(req){
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SEER-AI Demo</title><style>body{font-family:system-ui;text-align:center;padding:40px;background:#f4f4f5} .box{max-width:600px;margin:0 auto;background:#fff;padding:30px;border-radius:20px}</style></head><body><div class="box"><h1>👁 SEER-AI Demo</h1><p>Your request: <b>${req}</b></p><p>Add your Gemini API key in app.js to get real AI!</p><button onclick="alert('Add your Gemini key first!')">Try Me - I Work!</button></div><script>console.log('SEER-AI fallback loaded');</script></body></html>`;
 }
 async function callGemini(userPrompt, isEdit){
-  if(!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_YOUR_GEMINI_API_KEY_HERE"){ throw new Error("NO_API_KEY"); }
+  if(!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_YOUR_GEMINI_API_KEY_HERE" || GEMINI_API_KEY === "PASTE_YOUR_NEW_API_KEY_HERE"){ throw new Error("NO_API_KEY"); }
   let fullPrompt = SYSTEM_PROMPT + "\n\nUSER REQUEST: " + userPrompt;
   if(isEdit && currentHTML){ fullPrompt += "\n\nCURRENT WEBSITE CODE TO EDIT:\n" + currentHTML.slice(0, 12000); }
   const res = await fetch(GEMINI_URL, {
@@ -105,8 +107,8 @@ async function generate(){
   if(!isEdit && demoCredits<=0){ document.getElementById('paywall').classList.remove('hidden'); return; }
   addMsg(val,true); input.value=""; currentPrompt=val;
   if(editMode) toggleEditMode();
-  if(!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_YOUR_GEMINI_API_KEY_HERE"){
-    addMsg("⚠️ No Gemini API key yet! Add it in app.js (PASTE_YOUR_GEMINI_API_KEY_HERE). Showing demo for now.", false);
+  if(!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_YOUR_GEMINI_API_KEY_HERE" || GEMINI_API_KEY === "PASTE_YOUR_NEW_API_KEY_HERE"){
+    addMsg("⚠️ No Gemini API key yet! Add it in app.js. Showing demo for now.", false);
     const demoHTML = buildFallbackHTML(val);
     document.getElementById('preview').srcdoc=demoHTML;
     document.getElementById('codeView').innerText=demoHTML;
