@@ -5,10 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SEER-AI - Build Websites With AI</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<style>
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+.typing span{animation:pulse-dot 1s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+.step-done{color:#4ade80}
+</style>
 </head>
 <body class="bg-black text-white font-sans">
 
-<!-- HEADER -->
 <header class="flex justify-between items-center p-4 border-b border-zinc-800 sticky top-0 bg-black z-50">
   <div class="flex items-center gap-2">
     <div class="w-9 h-9 bg-violet-600 rounded-xl flex items-center justify-center font-bold">S</div>
@@ -20,26 +26,36 @@
   </div>
 </header>
 
-<!-- TABS -->
 <div class="flex gap-2 p-3">
   <button onclick="showTab('builder')" id="tab-builder" class="bg-white text-black px-4 py-2 rounded-full text-xs font-bold">✨ Builder</button>
   <button onclick="showTab('payment')" id="tab-payment" class="bg-zinc-800 px-4 py-2 rounded-full text-xs font-bold">💳 Payment</button>
 </div>
 
-<!-- BUILDER TAB -->
+<!-- BUILDER -->
 <div id="view-builder" class="p-3 pb-32">
   <div class="bg-zinc-900 rounded-3xl p-4">
     <h2 class="font-bold">What do you want to build?</h2>
-    <p class="text-xs text-zinc-400">Describe it, SEER-AI builds it live.</p>
-    <div id="chatBox" class="h-[300px] overflow-y-auto mt-3 space-y-2 bg-black/50 rounded-2xl p-3 text-sm"></div>
+    <p class="text-xs text-zinc-400">Describe it, then reply to edit it. E.g. "Make it dark mode" / "Add a search bar"</p>
+    <div id="chatBox" class="h-[340px] overflow-y-auto mt-3 space-y-2 bg-black/50 rounded-2xl p-3 text-sm"></div>
+
+    <!-- BUILDING STATUS -->
+    <div id="buildStatus" class="hidden mt-3 bg-black rounded-2xl p-3 text-xs space-y-1">
+      <div id="step1">⏳ Understanding your idea...</div>
+      <div id="step2">⏳ Designing layout...</div>
+      <div id="step3">⏳ Writing code...</div>
+      <div id="step4">⏳ Creating preview...</div>
+    </div>
+
     <div class="flex gap-2 mt-3">
-      <input id="promptInput" placeholder="e.g. Create a todo app..." class="flex-1 bg-black rounded-xl px-3 py-3 text-sm outline-none border border-zinc-700" />
+      <input id="promptInput" placeholder="Describe or reply to edit... e.g. Make it dark mode" class="flex-1 bg-black rounded-xl px-3 py-3 text-sm outline-none border border-zinc-700" />
       <button onclick="generate()" id="genBtn" class="bg-violet-600 px-4 rounded-xl font-bold text-sm">Send →</button>
     </div>
-    <div class="flex gap-2 mt-2">
+    <div class="flex gap-2 mt-2 flex-wrap">
       <button onclick="quickPrompt('Create a todo app')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">Todo App</button>
-      <button onclick="quickPrompt('Create a calculator')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">Calculator</button>
-      <button onclick="quickPrompt('Create a portfolio website')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">Portfolio</button>
+      <button onclick="quickPrompt('Make it dark mode')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">🌙 Dark Mode</button>
+      <button onclick="quickPrompt('Add a search bar')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">🔍 Add Search</button>
+      <button onclick="quickPrompt('Make it more colorful')" class="bg-zinc-800 text-xs px-3 py-1.5 rounded-full">🎨 More Colorful</button>
+      <button onclick="newProject()" class="bg-red-500/20 text-red-300 text-xs px-3 py-1.5 rounded-full">+ New Project</button>
     </div>
   </div>
 
@@ -52,17 +68,17 @@
   </div>
 </div>
 
-<!-- PAYMENT TAB -->
+<!-- PAYMENT -->
 <div id="view-payment" class="hidden p-3 pb-32">
   <div class="bg-zinc-900 rounded-3xl p-6 text-center">
     <h2 class="text-2xl font-bold">💳 Get Your SEER-AI Key</h2>
     <p class="text-sm text-zinc-400 mt-2">Pay once, we send you your API Key on WhatsApp / Email.<br>Then paste it in the 🔑 API Key button to unlock.</p>
     <div class="bg-black rounded-2xl p-4 mt-4 text-left">
       <p class="font-bold">✅ Pro Plan - Full Access</p>
-      <p class="text-xs text-zinc-400">Unlimited builds • No watermark • Priority support</p>
+      <p class="text-xs text-zinc-400">Unlimited builds • Edit with chat • No watermark • Priority support</p>
       <p class="text-2xl font-bold mt-2">$9.99 <span class="text-xs font-normal text-zinc-400">/ one-time</span></p>
     </div>
-    <a href="https://wa.me/2340000000000?text=Hi%20I%20paid%20for%20SEER-AI%20Pro%20-%20Send%20my%20API%20Key" target="_blank" class="block bg-green-500 text-black py-3 rounded-xl font-bold mt-4">💬 I Paid - Send My Key on WhatsApp</a>
+    <a href="https://wa.me/2347034282214?text=Hi%20I%20paid%20for%20SEER-AI%20Pro%20-%20Send%20my%20API%20Key" target="_blank" class="block bg-green-500 text-black py-3 rounded-xl font-bold mt-4">💬 I Paid - Send My Key on WhatsApp</a>
     <p class="text-[11px] text-zinc-500 mt-3">After payment, click WhatsApp above and send your receipt. We will reply with your key in minutes.</p>
     <button onclick="openKeyModal()" class="w-full bg-yellow-400 text-black py-3 rounded-xl font-bold mt-2">🔑 I Have My Key - Paste It Here</button>
   </div>
