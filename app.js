@@ -1,14 +1,18 @@
 // ============================================================
 // 👉👉👉 PASTE YOUR NEW GEMINI API KEY HERE 👈👈👈
 // Get it free from: https://aistudio.google.com/app/apikey
-// ⚠️ NEVER share your key in chat - delete old key if leaked!
+// New keys start with AQ. - that is CORRECT, keep it as-is
+// ⚠️ NEVER share your key in chat or screenshot - delete old key if leaked!
 // ============================================================
-const GEMINI_API_KEY = "AQ.Ab8RN6KanFcoaGkZ7VrmgJUpt7rro1pVWKfEtVZ7OCW4ce6ukQ";
+const GEMINI_API_KEY = "AQ.Ab8RN6Iiyfeuf25Dunm2Eg0kYPCHJOYPeQUskaMsfeSWbDmnrA";
 //  ============================================================
 
 // ✅ FIXED: Old gemini-2.5-flash is retired for new users
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + GEMINI_API_KEY;
+
+// ✅ FIXED: New AQ. keys DO NOT work with ?key= in URL
+// Key is now sent as header in callGemini() below
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent";
 const SYSTEM_PROMPT = "You are SEER-AI, a world-class senior web developer. Return ONLY a complete single HTML file. No markdown, no explanation. Start with <!DOCTYPE html>. Use Tailwind via CDN or inline style. Make it beautiful, modern, mobile-responsive. ALL buttons must WORK with real JavaScript. If shop: include working Add to Cart, Cart counter, Total, Buy Now, Checkout. If app: make all features functional. IMPORTANT: Do NOT use external script files, put all JS inside one script tag at bottom of body.";
 let demoUser = JSON.parse(localStorage.getItem('seer_user') || 'null');
 let demoCredits = parseInt(localStorage.getItem('seer_credits') || '0');
@@ -65,7 +69,10 @@ async function callGemini(userPrompt, isEdit){
   if(isEdit && currentHTML){ fullPrompt += "\n\nCURRENT WEBSITE CODE TO EDIT:\n" + currentHTML.slice(0, 12000); }
   const res = await fetch(GEMINI_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": GEMINI_API_KEY
+    },
     body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 8192 } })
   });
   const data = await res.json();
